@@ -1,0 +1,130 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Diet {
+  veg
+  jain
+  eggetarian
+  nonveg
+}
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+model User {
+  id            String         @id @default(cuid())
+  email         String?        @unique
+  passwordHash  String?
+  profile       UserProfile?
+  cart          Cart?
+  orders        Order[]
+  confirmations Confirmation[]
+}
+model UserProfile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id])
+  diet      Diet
+  allergens String[]
+  city      String
+  address   String?
+  budget    Int // paise
+}
+model Restaurant {
+  id          String  @id
+  name        String
+  city        String
+  cuisine     String
+  description String // untrusted text
+  lat         Float
+  lng         Float
+  rating      Float
+  open_hours  String
+  is_open     Boolean
+  price_band  Int
+  dishes      Dish[]
+}
+model Dish {
+  id            String     @id
+  restaurant_id String
+  restaurant    Restaurant @relation(fields: [restaurant_id], references: [id])
+  name          String
+  veg_type      VegType
+  jain_friendly Boolean
+  spice_level   Int
+  allergens     String[]
+  price         Int // paise
+  prep_minutes  Int
+  rating        Float
+  cartItems     CartItem[]
+  @@index([restaurant_id])
+}
+enum VegType {
+  veg
+  egg
+  nonveg
+}
+model Cart {
+  id     String     @id @default(cuid())
+  userId String     @unique
+  user   User       @relation(fields: [userId], references: [id])
+  items  CartItem[]
+}
+model CartItem {
+  cartId   String
+  cart     Cart   @relation(fields: [cartId], references: [id])
+  dishId   String
+  dish     Dish   @relation(fields: [dishId], references: [id])
+  quantity Int
+  @@id([cartId, dishId])
+}
+model Confirmation {
+  id        String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  cartHash  String
+  total     Int
+  expiresAt DateTime
+  usedAt    DateTime?
+  order     Order?
+}
+model Order {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  confirmationId String        @unique // blocks duplicate orders
+  confirmation   Confirmation  @relation(fields: [confirmationId], references: [id])
+  status         OrderStatus   @default(PLACED)
+  total          Int
+  items          OrderItem[]
+  history        OrderStatusHistory[]
+}
+model OrderItem {
+  id       String @id @default(cuid())
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id])
+  dishId   String
+  name     String
+  price    Int
+  quantity Int
+}
+model OrderStatusHistory {
+  id      String      @id @default(cuid())
+  orderId String
+  order   Order       @relation(fields: [orderId], references: [id])
+  status  OrderStatus
+  at      DateTime    @default(now())
+}
+
+model ChatSession {
+  userId String @id
+  data   Json
+}

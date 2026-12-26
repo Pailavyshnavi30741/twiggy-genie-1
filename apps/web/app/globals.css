@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme { --color-cream:#fbf5e9; --color-forest:#17452f; --color-leaf:#dcebd3; --color-tangerine:#c2490a; --color-ink:#1e261f; --font-display:"Bricolage Grotesque",system-ui,sans-serif; --font-sans:"Figtree",system-ui,sans-serif; }
+body { @apply bg-cream text-ink font-sans; }
+h1,h2,h3 { @apply font-display text-forest; }
+.btn { @apply rounded-full bg-tangerine px-4 py-2 font-semibold text-white disabled:opacity-50 cursor-pointer; }
+.btn2 { @apply rounded-full border border-forest px-3 py-1 text-forest cursor-pointer; }
+.field { @apply w-full rounded-xl border border-forest/30 bg-white px-3 py-2; }
+.card { @apply rounded-2xl border border-forest/15 bg-white p-4; }

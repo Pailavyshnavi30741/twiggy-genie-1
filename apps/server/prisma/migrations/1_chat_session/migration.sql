@@ -1,0 +1,4 @@
+CREATE TABLE "ChatSession" (
+  "userId" TEXT PRIMARY KEY REFERENCES "User"("id") ON DELETE CASCADE,
+  "data" JSONB NOT NULL
+);

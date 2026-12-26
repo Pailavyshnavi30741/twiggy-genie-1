@@ -1,0 +1,91 @@
+CREATE TYPE "Diet" AS ENUM ('veg','jain','eggetarian','nonveg');
+CREATE TYPE "OrderStatus" AS ENUM ('PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED','CANCELLED');
+CREATE TYPE "VegType" AS ENUM ('veg','egg','nonveg');
+CREATE TABLE "User" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "email" TEXT UNIQUE,
+  "passwordHash" TEXT
+);
+CREATE TABLE "UserProfile" (
+  "userId" TEXT NOT NULL PRIMARY KEY,
+  "diet" "Diet" NOT NULL,
+  "allergens" TEXT[] NOT NULL,
+  "city" TEXT NOT NULL,
+  "address" TEXT,
+  "budget" INTEGER NOT NULL
+);
+CREATE TABLE "Restaurant" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "name" TEXT NOT NULL,
+  "city" TEXT NOT NULL,
+  "cuisine" TEXT NOT NULL,
+  "description" TEXT NOT NULL,
+  "lat" DOUBLE PRECISION NOT NULL,
+  "lng" DOUBLE PRECISION NOT NULL,
+  "rating" DOUBLE PRECISION NOT NULL,
+  "open_hours" TEXT NOT NULL,
+  "is_open" BOOLEAN NOT NULL,
+  "price_band" INTEGER NOT NULL
+);
+CREATE TABLE "Dish" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "restaurant_id" TEXT NOT NULL,
+  "name" TEXT NOT NULL,
+  "veg_type" "VegType" NOT NULL,
+  "jain_friendly" BOOLEAN NOT NULL,
+  "spice_level" INTEGER NOT NULL,
+  "allergens" TEXT[] NOT NULL,
+  "price" INTEGER NOT NULL,
+  "prep_minutes" INTEGER NOT NULL,
+  "rating" DOUBLE PRECISION NOT NULL
+);
+CREATE TABLE "Cart" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "userId" TEXT NOT NULL UNIQUE
+);
+CREATE TABLE "CartItem" (
+  "cartId" TEXT NOT NULL,
+  "dishId" TEXT NOT NULL,
+  "quantity" INTEGER NOT NULL,
+  PRIMARY KEY ("cartId","dishId")
+);
+CREATE TABLE "Confirmation" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "userId" TEXT NOT NULL,
+  "cartHash" TEXT NOT NULL,
+  "total" INTEGER NOT NULL,
+  "expiresAt" TIMESTAMP(3) NOT NULL,
+  "usedAt" TIMESTAMP(3)
+);
+CREATE TABLE "Order" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "userId" TEXT NOT NULL,
+  "confirmationId" TEXT NOT NULL UNIQUE,
+  "status" "OrderStatus" NOT NULL DEFAULT 'PLACED',
+  "total" INTEGER NOT NULL
+);
+CREATE TABLE "OrderItem" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "orderId" TEXT NOT NULL,
+  "dishId" TEXT NOT NULL,
+  "name" TEXT NOT NULL,
+  "price" INTEGER NOT NULL,
+  "quantity" INTEGER NOT NULL
+);
+CREATE TABLE "OrderStatusHistory" (
+  "id" TEXT NOT NULL PRIMARY KEY,
+  "orderId" TEXT NOT NULL,
+  "status" "OrderStatus" NOT NULL,
+  "at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+ALTER TABLE "UserProfile" ADD FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Dish" ADD FOREIGN KEY ("restaurant_id") REFERENCES "Restaurant"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE INDEX "Dish_restaurant_id_idx" ON "Dish"("restaurant_id");
+ALTER TABLE "Cart" ADD FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "CartItem" ADD FOREIGN KEY ("cartId") REFERENCES "Cart"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "CartItem" ADD FOREIGN KEY ("dishId") REFERENCES "Dish"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Confirmation" ADD FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Order" ADD FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Order" ADD FOREIGN KEY ("confirmationId") REFERENCES "Confirmation"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "OrderItem" ADD FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "OrderStatusHistory" ADD FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

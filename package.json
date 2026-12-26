@@ -1,0 +1,16 @@
+{
+ "name": "twiggy-genie",
+ "private": true,
+ "type": "module",
+ "workspaces": [
+  "apps/*"
+ ],
+ "scripts": {
+  "db:generate": "cd apps/server && prisma generate",
+  "db:migrate": "cd apps/server && prisma migrate deploy",
+  "db:import": "node apps/server/scripts/import.ts",
+  "test": "node --test --test-concurrency=1 apps/server/test/*.test.ts",
+  "start": "node apps/server/src/server.ts",
+  "chat": "node apps/server/scripts/chat.ts"
+ }
+}
