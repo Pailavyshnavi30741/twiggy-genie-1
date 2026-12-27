@@ -88,27 +88,3 @@ add the same variables plus NODE_VERSION=22.24.0 and a JWT_SECRET.
         npx @modelcontextprotocol/inspector
 
   Transport Streamable HTTP, URL `https://<api>/mcp`, header `Authorization: Bearer <token>`.
-
-## Keeping it up until 31 January
-- A free Render service sleeps after 15 idle minutes and takes about a minute to wake. That can fail a test.
-  Either use a paid instance, or set an uptime monitor to request `<api>/health` (not /health/db) every 10 minutes.
-  Free plans give 750 hours a month, enough for one always-on service.
-- Neon Free gives 100 compute-hours a month. Check its usage page weekly.
-- Check that your Gemini key's quota is enough for reviewers.
-
-## 7. Submit
-Repository link, Vercel link, and 3 lines. Draft (edit to match what you verified):
-"AI food ordering over MCP with code-enforced allergen, diet and confirmation checks.
-Next.js on Vercel; Express, MCP and Gemini on Render; Postgres on Neon.
-Next: streaming replies, better ETA, broader agent evaluation."
-
-The form asks you to confirm you built this and understand every line. Read the code first and only confirm
-what is true; check the competition's rules on AI assistance.
-
-## Walkthrough preparation (check each against the code)
-- Why the confirmation ID lives in code: a model can be tricked; the database checks owner, expiry, cart and single use
-  (`services.ts`, function `place`).
-- Ask or act: the prompt tells the model to ask one question when information is missing; code handles some cases,
-  such as "make it two" with an empty cart (`agent.ts`).
-- A real failure and fix: the token endpoint rejected sample profiles with no budget, and the evaluation script hid it
-  by adding one. Now the default is 2000 and the script sends profiles unchanged.
