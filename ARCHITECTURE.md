@@ -1,14 +1,6 @@
 # Architecture
-```mermaid
-flowchart LR
-  Browser --> Web[Next.js web] -->|/api proxy| API[Express API]
-  API --> Agent --> Gemini
-  Agent -->|MCP + user token| MCP[/mcp]
-  External[External MCP client] --> MCP
-  MCP --> S[services.ts]
-  API --> S --> G[guardrails.ts]
-  S --> DB[(PostgreSQL)]
-```
+<img width="3066" height="548" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/6c511452-e507-4cd2-af17-307140132dfa" />
+
 - services.ts holds all commerce rules; REST and MCP only validate and format. guardrails.ts holds diet, allergen, hours and hashing checks.
 - Data: User 1-1 UserProfile, Cart, ChatSession; User 1-n Order, Confirmation; Restaurant 1-n Dish; Order 1-n OrderItem, OrderStatusHistory; Order 1-1 Confirmation (unique, so no duplicates).
 - MCP: bearer token checked, then a fresh stateless server per request bound to that user.
